@@ -13,6 +13,8 @@
 typedef struct
 {
     int sum;
+    int u; // actual value from arr1
+    int v; // actual value from arr2
     int i;
     int j;
 } Pair;
@@ -28,6 +30,17 @@ void swap(Pair *a, Pair *b)
     *b = temp;
 }
 
+// Compare: first by sum, then by u, then by v
+// Including tie-breakers so that we get the output given exactly as it is in the sample test case
+int isLess(Pair *a, Pair *b)
+{
+    if (a->sum != b->sum)
+        return a->sum < b->sum;
+    if (a->u != b->u)
+        return a->u < b->u;
+    return a->v < b->v;
+}
+
 // 2) Bubble Up (same as Q1,2)
 void bubbleUp(int i)
 {
@@ -35,7 +48,7 @@ void bubbleUp(int i)
     {
         int parent = (i - 1) / 2;
 
-        if (heap[i].sum < heap[parent].sum)
+        if (isLess(&heap[i], &heap[parent]))
         {
             swap(&heap[i], &heap[parent]);
             i = parent;
@@ -58,12 +71,12 @@ void bubbleDown(int i)
         int smallest = i;
 
         // ifnd smallest of current node and its children
-        if (left < size && heap[left].sum < heap[smallest].sum)
+        if (left < size && isLess(&heap[left], &heap[smallest]))
         {
             smallest = left;
         }
 
-        if (right < size && heap[right].sum < heap[smallest].sum)
+        if (right < size && isLess(&heap[right], &heap[smallest]))
         {
             smallest = right;
         }
@@ -83,9 +96,11 @@ void bubbleDown(int i)
 }
 
 // 4) insert into min heap
-void insert(int sum, int i, int j)
+void insert(int sum, int u, int v, int i, int j)
 {
     heap[size].sum = sum;
+    heap[size].u = u;
+    heap[size].v = v;
     heap[size].i = i;
     heap[size].j = j;
 
@@ -131,7 +146,7 @@ int main()
     int lim = (N1 < K) ? N1 : K; // cuz if N1<K, we can only form N1 pairs with arr2[0]
     for (int i = 0; i < lim; i++)
     {
-        insert(arr1[i] + arr2[0], i, 0);
+        insert(arr1[i] + arr2[0], arr1[i], arr2[0], i, 0);
     }
 
     // Pop the min heap K times to get the K pairs with the smallest sums
@@ -140,16 +155,18 @@ int main()
         Pair curr = extractMin();
 
         // print the actual value using the indices we've saved in the heap
-        printf("%d %d\n", arr1[curr.i], arr2[curr.j]);
+        printf("%d %d\n", curr.u, curr.v);
 
         // Move only the 2nd array's index for this pairing
         if (curr.j + 1 < N2)
         {
-            insert(arr1[curr.i] + arr2[curr.j + 1], curr.i, curr.j + 1);
+            insert(arr1[curr.i] + arr2[curr.j + 1], arr1[curr.i], arr2[curr.j + 1], curr.i, curr.j + 1);
         }
 
         K--;
     }
 
+    free(arr1);
+    free(arr2);
     return 0;
 }
